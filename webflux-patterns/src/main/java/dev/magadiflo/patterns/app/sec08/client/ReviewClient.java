@@ -29,6 +29,7 @@ public class ReviewClient {
                 .retrieve()
                 .bodyToFlux(Review.class)
                 .collectList()
+                .retry(5)
                 .onErrorReturn(Collections.emptyList());
     }
 }
