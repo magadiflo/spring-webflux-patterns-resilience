@@ -11,3 +11,22 @@ spring:
       supported: 1,2
       use:
         path-segment: 1
+
+management:
+  health:
+    circuitbreakers:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      demoService: # nombre de ejemplo
+        registerHealthIndicator: true
+        failureRateThreshold: 50
