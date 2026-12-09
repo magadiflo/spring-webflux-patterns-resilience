@@ -27,6 +27,13 @@ management:
 resilience4j:
   circuitbreaker:
     instances:
-      demoService: # nombre de ejemplo
+      review-service:
         registerHealthIndicator: true
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
         failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        recordExceptions:
+          - org.springframework.web.reactive.function.client.WebClientResponseException
+          - java.util.concurrent.TimeoutException
