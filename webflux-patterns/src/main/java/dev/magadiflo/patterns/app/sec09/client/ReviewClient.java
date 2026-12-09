@@ -1,6 +1,7 @@
 package dev.magadiflo.patterns.app.sec09.client;
 
 import dev.magadiflo.patterns.app.sec09.dto.Review;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
@@ -24,6 +25,7 @@ public class ReviewClient {
                 .build();
     }
 
+    @CircuitBreaker(name = "review-service", fallbackMethod = "fallbackReview")
     public Mono<List<Review>> getReview(Integer id) {
         return this.webClient
                 .get()
@@ -33,7 +35,11 @@ public class ReviewClient {
                 .bodyToFlux(Review.class)
                 .collectList()
                 .retry(5)
-                .timeout(Duration.ofMillis(300))
-                .onErrorReturn(Collections.emptyList());
+                .timeout(Duration.ofMillis(300));
+    }
+
+    private Mono<List<Review>> fallbackReview(Integer id, Throwable ex) {
+        log.error("Se recurrió a reviews alternativos: {}", ex.getMessage());
+        return Mono.just(Collections.emptyList());
     }
 }
