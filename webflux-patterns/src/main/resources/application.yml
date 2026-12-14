@@ -16,13 +16,15 @@ management:
   health:
     circuitbreakers:
       enabled: true
+    ratelimiters:
+      enabled: true
   endpoint:
     health:
       show-details: always
   endpoints:
     web:
       exposure:
-        include: health,circuitbreakers
+        include: health,circuitbreakers,ratelimiters,ratelimiterevents
 
 resilience4j:
   circuitbreaker:
@@ -37,3 +39,10 @@ resilience4j:
         recordExceptions:
           - org.springframework.web.reactive.function.client.WebClientResponseException
           - java.util.concurrent.TimeoutException
+  ratelimiter:
+    instances:
+      calculator-service:
+        registerHealthIndicator: true
+        limitForPeriod: 5
+        limitRefreshPeriod: 20s
+        timeoutDuration: 5s
