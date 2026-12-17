@@ -46,3 +46,8 @@ resilience4j:
         limitForPeriod: 5
         limitRefreshPeriod: 20s
         timeoutDuration: 5s
+      review-service:
+        registerHealthIndicator: true
+        limitForPeriod: 3
+        limitRefreshPeriod: 20s
+        timeoutDuration: 0s
