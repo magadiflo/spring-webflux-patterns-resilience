@@ -37,7 +37,8 @@ public class ReviewClient {
                 .doOnSubscribe(s -> log.info("Consultando review-service, id={}", id))
                 .doOnNext(reviews -> {
                     this.cache.put(id, List.copyOf(reviews));
-                    log.info("Guardado en caché, id={}, cantidad={}", id, reviews.size());
+                    log.info("Guardado en caché, id={}, reviews={}, entradasEnCache={}",
+                            id, reviews.size(), this.cache.size());
                 })
                 .onErrorResume(WebClientResponseException.NotFound.class, ex -> {
                     this.cache.remove(id);
@@ -50,13 +51,13 @@ public class ReviewClient {
         log.warn("Fallback activado, id={}: {}", id, ex.getMessage());
 
         return Mono.fromSupplier(() -> {
-            List<Review> cached = cache.get(id);
-            if (cached == null) {
+            List<Review> cachedReviews = this.cache.get(id);
+            if (cachedReviews == null) {
                 log.warn("Sin datos en caché, id={}", id);
                 return List.of();
             }
-            log.info("Retornando desde caché, id={}, cantidad={}", id, cached.size());
-            return cached;
+            log.info("Retornando desde caché, id={}, reviews={}", id, cachedReviews.size());
+            return cachedReviews;
         });
     }
 }
